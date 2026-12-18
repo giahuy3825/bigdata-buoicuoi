@@ -1,10 +1,11 @@
-name: KTL2 BigData CT6 (Pig + Spark MLlib on Hadoop/YARN)
+name: KTL2 BigData CT6 (Fast Q3 Spark MLlib local vs yarn)
 
 on:
   push:
     branches: [ main ]
     paths:
       - 'ktl2/**'
+      - 'Dockerfile'
       - '.github/workflows/ktl2.yml'
   workflow_dispatch:
 
@@ -13,9 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ktl2-all:
+  ktl2-q3:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Install Pillow
@@ -24,22 +25,21 @@ jobs:
         run: |
           mkdir -p results_cluster/logs results_cluster/screenshots results_cluster/ketqua
           chmod -R 777 results_cluster
-          chmod +x docker/entrypoint.sh ktl2/run_ktl2.sh
+          chmod +x docker/entrypoint.sh ktl2/run_ktl2_q3.sh
           docker build -t ktl1-ubuntu:latest .
           docker run -d --name ktl1-node --hostname localhost \
-            -p 9870:9870 -p 8088:8088 -p 19888:19888 \
             -v "$PWD/results_cluster:/results" \
             ktl1-ubuntu:latest
-      - name: Run KTL2 (Cau 1a, 1b, 2a-c, 3a-c)
-        run: bash ktl2/run_ktl2.sh
+      - name: Run KTL2 Q3 (local[*] and YARN)
+        run: bash ktl2/run_ktl2_q3.sh
       - name: Render Ubuntu terminal PNGs
         if: always()
         run: python3 docker/render_ubuntu_screenshots.py
-      - name: Upload results-ktl2 artifact
+      - name: Upload results-ktl2-q3 artifact
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: results-ktl2
+          name: results-ktl2-q3
           path: results_cluster/
       - name: Cleanup
         if: always()
