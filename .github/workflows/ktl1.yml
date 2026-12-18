@@ -1,8 +1,6 @@
 name: KTL1 Fix C2b (Spark Pi + Pig -N on YARN)
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 concurrency:
