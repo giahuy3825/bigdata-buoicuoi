@@ -39,3 +39,4 @@ for w, c in top12:
     print(w, c)
 sc.parallelize([f"{w},{c}" for w, c in top12], 1).saveAsTextFile(f"{base}/q3a_top12")
 spark.stop()
+

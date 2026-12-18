@@ -64,3 +64,4 @@ STORE q3b_hour INTO '/ktl1/$MSSV/q3b_hour' USING PigStorage(',');
 q3b_hour_desc = ORDER q3b_hour_rate BY error_rate_pct DESC;
 q3b_peak = LIMIT q3b_hour_desc 3;
 STORE q3b_peak INTO '/ktl1/$MSSV/q3b_peak' USING PigStorage(',');
+
