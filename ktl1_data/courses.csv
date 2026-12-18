@@ -1,0 +1,18 @@
+﻿course_id,course_name,faculty,credits
+C101,Nhập môn Big Data,CNTT,3
+C102,Lập trình Python,CNTT,3
+C103,Cấu trúc dữ liệu và giải thuật,CNTT,4
+C104,Mạng máy tính,CNTT,3
+C105,Trí tuệ nhân tạo,CNTT,3
+C201,Marketing căn bản,QTKD,3
+C202,Quản trị học,QTKD,3
+C203,Kinh tế vi mô,QTKD,3
+C301,Nguyên lý kế toán,TCKT,3
+C302,Tài chính doanh nghiệp,TCKT,3
+C303,Thuế,TCKT,2
+C401,Hóa sinh thực phẩm,CNTP,3
+C402,Vi sinh thực phẩm,CNTP,3
+C403,An toàn thực phẩm,CNTP,2
+C501,Tiếng Anh 1,NN,3
+C502,Tiếng Anh 2,NN,3
+C503,Tiếng Anh 3,NN,3

@@ -1,0 +1,74 @@
+name: KTL1 BigData CT6 (2 VMs Parallel)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ktl1-ci
+  cancel-in-progress: true
+
+jobs:
+  ktl1-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Pillow
+        run: pip3 install pillow
+      - name: Prepare dirs and build node
+        run: |
+          mkdir -p results_cluster/logs results_cluster/screenshots results_cluster/ketqua
+          chmod -R 777 results_cluster
+          chmod +x docker/entrypoint.sh docker/run_main.sh
+          docker build -t ktl1-ubuntu:latest .
+          docker run -d --name ktl1-node --hostname localhost \
+            -p 9870:9870 -p 8088:8088 -p 19888:19888 \
+            -v "$PWD/results_cluster:/results" \
+            ktl1-ubuntu:latest
+      - name: Run Cau 1a, 1b, 2a, 2b, 3a
+        run: bash docker/run_main.sh
+      - name: Render Ubuntu terminal PNGs
+        if: always()
+        run: python3 docker/render_ubuntu_screenshots.py
+      - name: Upload results-main artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-main
+          path: results_cluster/
+      - name: Cleanup
+        if: always()
+        run: docker rm -f ktl1-node || true
+
+  ktl1-pig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Pillow
+        run: pip3 install pillow
+      - name: Prepare dirs and build node
+        run: |
+          mkdir -p results_cluster/logs results_cluster/screenshots results_cluster/ketqua
+          chmod -R 777 results_cluster
+          chmod +x docker/entrypoint.sh docker/run_pig.sh
+          docker build -t ktl1-ubuntu:latest .
+          docker run -d --name ktl1-node --hostname localhost \
+            -v "$PWD/results_cluster:/results" \
+            ktl1-ubuntu:latest
+      - name: Run Cau 3b (q3b.pig)
+        run: bash docker/run_pig.sh
+      - name: Render Ubuntu terminal PNGs
+        if: always()
+        run: python3 docker/render_ubuntu_screenshots.py
+      - name: Upload results-pig artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-pig
+          path: results_cluster/
+      - name: Cleanup
+        if: always()
+        run: docker rm -f ktl1-node || true
