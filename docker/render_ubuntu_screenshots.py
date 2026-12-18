@@ -29,7 +29,7 @@ SANS_B = load_font([
 ], 13)
 
 
-def render_ubuntu_terminal(log_file, out_png, max_lines=48):
+def render_ubuntu_terminal(log_file, out_png, max_lines=52):
     src = os.path.join(LOG_DIR, log_file)
     if not os.path.exists(src):
         print(f"Skip missing: {src}")
@@ -42,14 +42,18 @@ def render_ubuntu_terminal(log_file, out_png, max_lines=48):
         if not l:
             wrapped.append("")
         elif l.startswith("$ "):
-            wrapped.append(l)
+            cmd = l[2:]
+            chunks = textwrap.wrap(cmd, width=82, replace_whitespace=False, drop_whitespace=False) or [""]
+            wrapped.append("$ " + chunks[0])
+            for c in chunks[1:]:
+                wrapped.append("  " + c)
         else:
-            wrapped.extend(textwrap.wrap(l, width=108, replace_whitespace=False, drop_whitespace=False) or [""])
+            wrapped.extend(textwrap.wrap(l, width=106, replace_whitespace=False, drop_whitespace=False) or [""])
 
     if len(wrapped) > max_lines:
         wrapped = wrapped[: max_lines - 1] + ["..."]
 
-    width = 1040
+    width = 1060
     header_h = 38
     pad_x = 16
     pad_y = 14

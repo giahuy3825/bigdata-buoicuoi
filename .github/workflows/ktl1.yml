@@ -1,4 +1,4 @@
-name: KTL1 BigData CT6 (Fast Q3a Spark RDD)
+name: KTL1 Fix C2b (Spark Pi + Pig -N on YARN)
 
 on:
   push:
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ktl1-q3a:
+  ktl1-fix-c2b:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,23 +19,24 @@ jobs:
         run: pip3 install pillow
       - name: Prepare dirs and build node
         run: |
-          mkdir -p results_cluster/logs results_cluster/screenshots results_cluster/ketqua
+          mkdir -p results_cluster/logs results_cluster/screenshots
           chmod -R 777 results_cluster
-          chmod +x docker/entrypoint.sh docker/run_q3a.sh
+          chmod +x docker/entrypoint.sh docker/run_fix_c2b.sh
           docker build -t ktl1-ubuntu:latest .
           docker run -d --name ktl1-node --hostname localhost \
+            -p 9870:9870 -p 8088:8088 -p 19888:19888 \
             -v "$PWD/results_cluster:/results" \
             ktl1-ubuntu:latest
-      - name: Run Cau 3a (q3a_wordcount.py)
-        run: bash docker/run_q3a.sh
+      - name: Run C1b_1 + C2b (Spark Pi & Pig -N on YARN)
+        run: bash docker/run_fix_c2b.sh
       - name: Render Ubuntu terminal PNGs
         if: always()
         run: python3 docker/render_ubuntu_screenshots.py
-      - name: Upload results-q3a artifact
+      - name: Upload results-fix-c2b artifact
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: results-q3a
+          name: results-fix-c2b
           path: results_cluster/
       - name: Cleanup
         if: always()
